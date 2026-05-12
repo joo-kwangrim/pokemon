@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 포켓몬 파트너 추천 페이지!</title>
+    <style>
+        :root {
+            --primary: #ef5350;
+            --secondary: #2196f3;
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --accent: #00e5ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            letter-spacing: -1.5px;
+            background: linear-gradient(to right, #ff5252, #ffeb3b, #2196f3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+            font-weight: 900;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .input-section {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 40px;
+            border: 1px solid #333;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        input[type="text"] {
+            padding: 18px;
+            border-radius: 12px;
+            border: 2px solid #333;
+            background: #2a2a2a;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            background: #333;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        #recommendBtn {
+            padding: 18px 60px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), #b71c1c);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+        }
+
+        #recommendBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 83, 80, 0.4);
+        }
+
+        #recommendBtn:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            min-height: 450px;
+        }
+
+        .placeholder-text {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px;
+            border: 2px dashed #333;
+            border-radius: 20px;
+            align-self: center;
+        }
+
+        .pokemon-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 480px;
+        }
+
+        .match-score {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .pokemon-image {
+            max-width: 100%;
+            max-height: 100%;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+        }
+
+        .pokemon-name {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            color: white;
+            font-weight: 800;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: var(--secondary);
+            color: white;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .reason-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 10px 0;
+            text-align: left;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .sentiment-analysis {
+            text-align: left;
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: auto;
+        }
+
+        .sentiment-title {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .sentiment-tags {
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .loader {
+            grid-column: 1 / -1;
+            display: none;
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #333;
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 900px) {
+            .results-container { grid-template-columns: 1fr; }
+            .pokemon-card { min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>나만의 포켓몬 파트너 추천 페이지!</h1>
+        <p class="subtitle">나만의 어울리는 포켓몬 파트너를 AI의 도움으로 직접 찾아보자!</p>
+    </header>
+
+    <div class="input-section">
+        <div class="input-group">
+            <label>원하는 포켓몬 타입</label>
+            <input type="text" id="favType" placeholder="예시: ~타입 (최소 1가지 이상 작성!)">
+        </div>
+        <div class="input-group">
+            <label>원하는 외형, 스타일</label>
+            <input type="text" id="style" placeholder="예: 우아하고 신비로운 느낌 / 귀엽고 작고 부드러운 느낌">
+        </div>
+        <div class="button-group">
+            <button id="recommendBtn">파트너 추천받기</button>
+        </div>
+    </div>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p id="loaderText" style="margin-top: 15px; font-weight: bold;">최적의 파트너 3마리를 선별 중입니다...</p>
+    </div>
+
+    <div class="results-container" id="results">
+        <div class="placeholder-text">당신의 취향을 설명하고 버튼을 눌러보세요!</div>
+    </div>
+</div>
+
+<script>
+    const GROQ_API_KEY = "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";
+    const POKE_API_BASE = "https://pokeapi.co/api/v2/";
+    
+    // 보완용 기본 포켓몬 풀 (에러나 부족 시 사용)
+    const FALLBACK_POOL = ["pikachu", "eevee", "mew"];
+
+    const typeInput = document.getElementById('favType');
+    const styleInput = document.getElementById('style');
+    const resultsContainer = document.getElementById('results');
+    const loader = document.getElementById('loader');
+    const loaderText = document.getElementById('loaderText');
+    const recommendBtn = document.getElementById('recommendBtn');
+
+    recommendBtn.addEventListener("click", async () => {
+        const typeValue = typeInput.value.trim();
+        const styleValue = styleInput.value.trim();
+
+        if (!styleValue) {
+            alert("외형 스타일을 설명해주세요!");
+            return;
+        }
+
+        await fetchAndRender(typeValue, styleValue);
+    });
+
+    async function fetchAndRender(userType, userStyle) {
+        showLoader(true, "AI가 최적의 포켓몬 상위 3마리를 분석하고 있습니다...");
+        resultsContainer.innerHTML = '';
+
+        try {
+            const prompt = `사용자의 외형 묘사와 선호 타입을 분석하여 가장 적합한 포켓몬 상위 3마리를 추천하세요.
+            사용자 선호 타입: ${userType || "제한 없음"}
+            사용자 외형 설명: "${userStyle}"
+            
+            [규칙]
+            1. 반드시 상위 점수를 받은 포켓몬 3마리만 JSON으로 응답하세요.
+            2. 사용자가 직접 입력한 키워드만 sentiment로 추출하세요.
+            3. 점수는 0~100점 사이로 산출하세요.
+
+            {
+              "recommendations": [
+                { "name": "pokemon_english_name", "score": 95, "reason": "추천사유", "sentiment": "키워드 100%" }
+              ]
+            }`;
+
+            const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${GROQ_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: "llama-3.3-70b-versatile",
+                    messages: [{ role: "user", content: prompt }],
+                    temperature: 0.1,
+                    response_format: { type: "json_object" }
+                })
+            });
+
+            const groqData = await groqRes.json();
+            let selected = JSON.parse(groqData.choices[0].message.content).recommendations || [];
+
+            // 1. 강제 3개 유지 로직 (부족 시 보완)
+            while (selected.length < 3) {
+                const usedNames = selected.map(s => s.name.toLowerCase());
+                const fallbackName = FALLBACK_POOL.find(f => !usedNames.includes(f)) || "ditto";
+                selected.push({
+                    name: fallbackName,
+                    score: 50,
+                    reason: "가장 대중적이고 어울리는 파트너 후보로 추가되었습니다.",
+                    sentiment: "기본 매칭"
+                });
+            }
+
+            // 2. 상위 3개만 확정 (초과 방지)
+            selected = selected.slice(0, 3);
+
+            showLoader(true, "공식 데이터를 불러오는 중...");
+
+            const finalData = await Promise.all(selected.map(async (p) => {
+                try {
+                    const res = await fetch(`${POKE_API_BASE}pokemon/${p.name.toLowerCase().replace(/\s+/g, '-').replace(/[.':]/g, '')}`);
+                    if (!res.ok) throw new Error();
+                    const data = await res.json();
+                    const speciesRes = await fetch(data.species.url);
+                    const speciesData = await speciesRes.json();
+                    const koName = speciesData.names.find(n => n.language.name === "ko")?.name;
+
+                    return {
+                        ...p,
+                        displayName: koName || p.name,
+                        image: data.sprites.other?.["official-artwork"]?.front_default || data.sprites.front_default,
+                        types: data.types.map(t => t.type.name.toUpperCase()).join(' / ')
+                    };
+                } catch (e) {
+                    return { ...p, displayName: p.name, image: null, types: "UNKNOWN" };
+                }
+            }));
+
+            renderCards(finalData);
+
+        } catch (error) {
+            console.error(error);
+            resultsContainer.innerHTML = `<div class="placeholder-text" style="color: #ff5252;">일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.</div>`;
+        } finally {
+            showLoader(false);
+        }
+    }
+
+    function renderCards(list) {
+        resultsContainer.innerHTML = list.map((p, index) => `
+            <div class="pokemon-card">
+                <div class="match-score">일치율 ${p.score}%</div>
+                <div class="image-container">
+                    ${p.image ? `<img src="${p.image}" class="pokemon-image" alt="${p.displayName}">` : `<div style="color:#444">이미지 없음</div>`}
+                </div>
+                <h2 class="pokemon-name">${p.displayName}</h2>
+                <div class="type-badge">${p.types}</div>
+                <p class="reason-text">${p.reason}</p>
+                <div class="sentiment-analysis">
+                    <span class="sentiment-title">📊 감성 분석</span>
+                    <p class="sentiment-tags">${p.sentiment}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showLoader(show, text = "") {
+        loader.style.display = show ? 'block' : 'none';
+        loaderText.textContent = text;
+        recommendBtn.disabled = show;
+        recommendBtn.textContent = show ? "분석 중..." : "파트너 추천받기";
+    }
+</script>
+
+</body>
+</html>
